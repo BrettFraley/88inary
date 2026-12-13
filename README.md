@@ -98,4 +98,4 @@ The initial VM may use ordinary 64-bit host values and registers while represent
 
 ## License
 
-The project license has not yet been selected. See [LICENSE](LICENSE). Until a license is chosen, do not assume the code is available for reuse or redistribution.
+88inary is made available under the PolyForm Noncommercial License 1.0.0. Commercial use requires separate written permission from the copyright holder.
