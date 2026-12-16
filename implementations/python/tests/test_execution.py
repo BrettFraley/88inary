@@ -66,3 +66,35 @@ def test_execution_step_limit_stops_infinite_loop():
     program = Program((Instruction(10, (U(0),)),))
     with pytest.raises(VMExecutionError, match="max_steps"):
         VirtualMachine().execute(program, max_steps=4)
+
+
+def test_entire_program_is_validated_before_execution():
+    # The first LOAD would change R0, but the malformed second instruction
+    # must reject the whole program before that mutation happens.
+    program = Program((
+        Instruction(2, (R(0), U(123))),
+        Instruction(6, (R(1), U(7), R(0))),
+    ))
+    vm = VirtualMachine()
+    with pytest.raises(VMExecutionError, match="left input must be a REGISTER"):
+        vm.execute(program)
+    assert vm.state.registers == [0] * 8
+    assert vm.state.instruction_pointer == 0
+    assert vm.instruction_trace == []
+
+
+@pytest.mark.parametrize("opcode,operands", [
+    (4, (U(256), R(0))),
+    (5, (R(0), U(256))),
+    (10, (U(2),)),
+])
+def test_invalid_static_addresses_and_branch_targets_are_rejected_first(opcode, operands):
+    program = Program((
+        Instruction(2, (R(0), U(9))),
+        Instruction(opcode, operands),
+    ))
+    vm = VirtualMachine()
+    with pytest.raises(VMExecutionError):
+        vm.execute(program)
+    assert vm.state.registers[0] == 0
+    assert vm.state.instruction_pointer == 0
