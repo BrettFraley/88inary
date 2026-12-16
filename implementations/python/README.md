@@ -9,14 +9,16 @@ python -m venv .venv
 . .venv/bin/activate
 python -m pip install -e ".[dev]"
 pytest
-python -m 88inary
+python -m eightyeightinary
 ```
 
 ## Current scaffold
 
 - `events.py`: canonical event data type.
 - `values.py`: bounded 88-symbol value helper.
-- `vm.py`: minimal event-consuming VM loop.
+- `vm.py`: incremental event consumer with a program counter and halt state.
 - `__main__.py`: smoke-test entry point.
 
-The symbol range and event structure are provisional and may change with the specification.
+The Python import package is named `eightyeightinary` because Python module names cannot begin with a digit. The language and repository remain named 88inary.
+
+Instruction framing and opcode semantics are intentionally not assigned yet; see `../../specification/instruction-set.md`.

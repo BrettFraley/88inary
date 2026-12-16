@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "88inary"
+name = "eightyeightinary"
 version = "0.1.0"
 description = "Experimental reference implementation of the 88inary virtual machine"
 requires-python = ">=3.10"

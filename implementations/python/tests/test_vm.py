@@ -1,8 +1,8 @@
 import pytest
 
-from 88inary.events import SymbolEvent
-from 88inary.values import Value88
-from 88inary.vm import VirtualMachine
+from eightyeightinary.events import SymbolEvent
+from eightyeightinary.values import Value88
+from eightyeightinary.vm import VirtualMachine
 
 
 def test_value88_accepts_valid_range():
@@ -25,4 +25,33 @@ def test_vm_consumes_events_in_order():
     events = [SymbolEvent(1), SymbolEvent(2)]
     vm.run(events)
     assert vm.events_seen == 2
+    assert vm.program_counter == 2
     assert [event.symbol for event in vm.trace] == [1, 2]
+
+
+def test_vm_steps_one_event_at_a_time():
+    vm = VirtualMachine()
+    event = SymbolEvent(12)
+
+    vm.step(event)
+
+    assert vm.events_seen == 1
+    assert vm.program_counter == 1
+    assert vm.last_event is event
+
+
+def test_vm_halt_stops_run():
+    vm = VirtualMachine()
+    vm.halt()
+    vm.run([SymbolEvent(1)])
+
+    assert vm.events_seen == 0
+    assert vm.halted is True
+
+
+def test_vm_cannot_step_after_halt():
+    vm = VirtualMachine()
+    vm.halt()
+
+    with pytest.raises(RuntimeError):
+        vm.step(SymbolEvent(1))

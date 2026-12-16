@@ -9,7 +9,11 @@ def main() -> None:
         SymbolEvent(symbol=42, timestamp=0.25, duration=0.25, source="demo"),
         SymbolEvent(symbol=7, timestamp=0.50, duration=0.25, source="demo"),
     ])
-    print(f"88inary VM scaffold: consumed {vm.events_seen} events")
+    print(
+        "88inary VM scaffold: "
+        f"consumed {vm.events_seen} events; "
+        f"program counter={vm.program_counter}"
+    )
 
 
 if __name__ == "__main__":
