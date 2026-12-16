@@ -3,6 +3,7 @@ from .audio import (
 )
 from .encoding import encode_operand, encode_program
 from .events import SymbolEvent
+from .midi import MidiError, midi_note_for_symbol, read_midi, symbol_for_midi_note, write_midi
 from .parser import (
     BooleanOperand, Float64Operand, Instruction, NullOperand, Program,
     ProgramParseError, RegisterOperand, SymbolOperand, TextOperand,
@@ -13,9 +14,10 @@ from .vm import MachineState, VMExecutionError, VirtualMachine
 
 __all__ = [
     "BooleanOperand", "Float64Operand", "Instruction", "MachineState",
-    "NullOperand", "Program", "ProgramParseError", "RegisterOperand",
+    "MidiError", "NullOperand", "Program", "ProgramParseError", "RegisterOperand",
     "SymbolEvent", "SymbolOperand", "TextOperand", "UInt64Operand",
     "VMExecutionError", "Value88", "VirtualMachine", "decode_samples",
     "decode_wav", "encode_operand", "encode_program", "frequency_for_symbol",
-    "listen", "parse_program", "play", "synthesize", "write_wav",
+    "listen", "midi_note_for_symbol", "parse_program", "play", "read_midi",
+    "symbol_for_midi_note", "synthesize", "write_midi", "write_wav",
 ]
