@@ -74,11 +74,11 @@ def test_register_rejects_boolean_values():
         MachineState().write_register(0, True)
 
 
-def test_instruction_pointer_advances_independently():
+def test_instruction_pointer_advances_independently_of_memory_size():
     state = MachineState()
-    state.advance_instruction_pointer(2)
+    state.advance_instruction_pointer(300)
 
-    assert state.instruction_pointer == 2
+    assert state.instruction_pointer == 300
 
 
 def test_instruction_pointer_rejects_negative_increment():
