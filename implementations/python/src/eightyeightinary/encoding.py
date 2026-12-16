@@ -106,7 +106,11 @@ def encode_program(program: Program) -> tuple[int, ...]:
     for instruction in program.instructions:
         if not isinstance(instruction, Instruction):
             raise TypeError("program instructions must be Instruction instances")
-        if instruction.opcode not in range(12):
+        if (
+            isinstance(instruction.opcode, bool)
+            or not isinstance(instruction.opcode, int)
+            or instruction.opcode not in range(12)
+        ):
             raise ValueError(f"unassigned or invalid opcode: {instruction.opcode}")
 
         symbols.extend((INSTRUCTION_BEGIN, instruction.opcode))
