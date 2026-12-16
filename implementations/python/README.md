@@ -1,26 +1,44 @@
-# Python Reference VM
+# Python Reference Implementation
 
-This directory contains the first experimental host implementation of 88inary. The goal is to make machine semantics easy to inspect and test. It is not yet an audio listener or a complete language runtime.
+This directory contains the first experimental host implementation of 88inary. Python is the reference proof of concept; language rules belong in the shared specification, not in Python-specific behavior.
 
 ## Setup
 
+Install the core package and test tools:
+
 ```bash
-python -m venv .venv
-. .venv/bin/activate
 python -m pip install -e ".[dev]"
-pytest
-python -m eightyeightinary
+python -m pytest -q
 ```
 
-## Current scaffold
+Optional audio-device support:
 
-- `events.py`: canonical event data type.
+```bash
+python -m pip install -e ".[audio]"
+```
+
+The audio extra uses NumPy and sounddevice. A working PortAudio system library and audio devices are also required for live playback and recording. Core parsing, program encoding, and WAV synthesis do not require these optional packages.
+
+## Current modules
+
+- `events.py`: canonical symbol events.
 - `values.py`: bounded 88-symbol value helper.
-- `vm.py`: machine state, register and memory access, instruction pointer, halt state, and canonical event intake.
-- `__main__.py`: smoke-test entry point.
+- `parser.py`: whole-program structural parser and typed operand model.
+- `encoding.py`: typed operand and program serialization.
+- `audio.py`: 88-note frequency mapping, sine-wave synthesis, WAV writing, and optional device `play()` / `listen()`.
+- `vm.py`: machine state and canonical event intake.
+- `__main__.py`: VM smoke-test entry point.
 
 The Python import package is named `eightyeightinary` because Python module names cannot begin with a digit. The language and repository remain named 88inary.
 
-The initial Python VM uses eight general-purpose 64-bit registers and 256 memory cells as experimental implementation defaults. These sizes are not yet permanent language requirements. Receiving symbol events does not advance the instruction pointer; instruction decoding and execution will be added as separate stages.
+## First audio profile
 
-Instruction framing and opcode semantics are intentionally not assigned yet; see `../../specification/instruction-set.md`.
+The initial WAV profile is mono 16-bit PCM at 48 kHz, with 0.25-second sine tones and 0.05-second gaps. The audio layer maps symbol IDs to the 88 equal-tempered piano frequencies. The gaps are transport conveniences only; the parser never treats silence or duration as grammar.
+
+The first audio module can synthesize and play symbol sequences and record raw microphone PCM. It does not yet decode microphone recordings into symbols. Acoustic recognition is a separate step and must report uncertainty rather than guessing.
+
+## Current parser scope
+
+The parser accepts one complete `PROGRAM_BEGIN ... PROGRAM_END` frame, validates instruction framing, recognizes the currently assigned opcodes (0–11), and decodes typed operands. It returns a `Program` representation but does not execute it. Opcode-specific operand counts, block constructs, control-flow extensions, and runtime semantics remain deferred.
+
+See the shared documents in `../../specification/`, especially `grammar.md`, `operand-encoding.md`, and `audio-transport.md`.
