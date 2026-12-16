@@ -131,13 +131,68 @@ class VirtualMachine:
     def _reg(operand, label: str) -> int:
         if not isinstance(operand, RegisterOperand):
             raise VMExecutionError(f"{label} must be a REGISTER operand")
+        if isinstance(operand.index, bool) or not isinstance(operand.index, int):
+            raise VMExecutionError(f"{label} has an invalid register index")
+        if not 0 <= operand.index < REGISTER_COUNT:
+            raise VMExecutionError(f"{label} register index is out of range")
         return operand.index
 
     @staticmethod
     def _uint(operand, label: str) -> int:
         if not isinstance(operand, UInt64Operand):
             raise VMExecutionError(f"{label} must be a UINT64 operand")
+        try:
+            _validate_word(operand.value, label)
+        except (TypeError, ValueError) as exc:
+            raise VMExecutionError(str(exc)) from exc
         return operand.value
+
+    def _validate_instruction(self, instruction: Instruction, program_size: int) -> None:
+        """Validate static operand contracts before any instruction can mutate state."""
+        if not isinstance(instruction.opcode, int) or isinstance(instruction.opcode, bool):
+            raise VMExecutionError("instruction opcode must be an integer")
+        op = instruction.opcode
+
+        if op in (OP_NOP, OP_HALT):
+            self._operands(instruction, 0)
+        elif op == OP_LOAD:
+            dst, value = self._operands(instruction, 2)
+            self._reg(dst, "LOAD destination")
+            self._uint(value, "LOAD immediate")
+        elif op == OP_MOVE:
+            dst, src = self._operands(instruction, 2)
+            self._reg(dst, "MOVE destination")
+            self._reg(src, "MOVE source")
+        elif op == OP_STORE:
+            address, src = self._operands(instruction, 2)
+            address = self._uint(address, "STORE address")
+            self._reg(src, "STORE source")
+            if address >= MEMORY_SIZE:
+                raise VMExecutionError("STORE address is outside VM memory")
+        elif op == OP_READ:
+            dst, address = self._operands(instruction, 2)
+            self._reg(dst, "READ destination")
+            address = self._uint(address, "READ address")
+            if address >= MEMORY_SIZE:
+                raise VMExecutionError("READ address is outside VM memory")
+        elif op in (OP_ADD, OP_SUB, OP_MUL, OP_DIV):
+            dst, left, right = self._operands(instruction, 3)
+            self._reg(dst, "arithmetic destination")
+            self._reg(left, "left input")
+            self._reg(right, "right input")
+        elif op == OP_JUMP:
+            (target_operand,) = self._operands(instruction, 1)
+            target = self._uint(target_operand, "JUMP target")
+            if target > program_size:
+                raise VMExecutionError("JUMP target is beyond program end")
+        elif op == OP_JZ:
+            test, target_operand = self._operands(instruction, 2)
+            self._reg(test, "JZ test")
+            target = self._uint(target_operand, "JZ target")
+            if target > program_size:
+                raise VMExecutionError("JZ target is beyond program end")
+        else:
+            raise VMExecutionError(f"unsupported opcode: {op}")
 
     def execute(self, program: Program, *, max_steps: int = 100_000) -> MachineState:
         """Execute a parsed program using the v0.1 operand contracts."""
@@ -146,6 +201,10 @@ class VirtualMachine:
         if isinstance(max_steps, bool) or not isinstance(max_steps, int) or max_steps <= 0:
             raise ValueError("max_steps must be a positive integer")
         count, steps = len(program.instructions), 0
+        # The complete instruction list is checked before the first state change.
+        for instruction in program.instructions:
+            self._validate_instruction(instruction, count)
+
         while not self.state.halted and self.state.instruction_pointer < count:
             if steps >= max_steps:
                 raise VMExecutionError(f"execution exceeded max_steps={max_steps}")
