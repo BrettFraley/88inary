@@ -86,7 +86,8 @@ def test_entire_program_is_validated_before_execution():
 @pytest.mark.parametrize("opcode,operands", [
     (4, (U(256), R(0))),
     (5, (R(0), U(256))),
-    (10, (U(2),)),
+    # A target equal to len(program) is a valid exit; 3 is out of range.
+    (10, (U(3),)),
 ])
 def test_invalid_static_addresses_and_branch_targets_are_rejected_first(opcode, operands):
     program = Program((
