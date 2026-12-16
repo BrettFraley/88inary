@@ -25,11 +25,12 @@ The initial allocation divides the 88 symbols into functional ranges. These rang
 | 0–23 | 24 | Core instruction opcode bank | Reserved for instructions; 0–11 provisionally assigned |
 | 24–31 | 8 | Program, instruction, operand, and block grammar | Proposed structural assignments |
 | 32–47 | 16 | Conditional logic and control-flow extensions | Proposed candidates; semantics open |
-| 48–87 | 40 | Future vocabulary and extensions | Unallocated |
+| 48–54 | 7 | Typed operand tags | Proposed in operand-encoding.md |
+| 55–87 | 33 | Future vocabulary and extensions | Unallocated |
 
 The first 24 symbols are reserved as the initial instruction-opcode bank. The first twelve assignments below are retained. IDs 12–23 are reserved for additional instructions but are not assigned yet.
 
-IDs 24–31 are grammar symbols, not ordinary executable opcodes. IDs 32–47 are a proposed control-flow family; individual names and semantics remain subject to review. IDs 48–87 remain unallocated.
+IDs 24–31 are grammar symbols, not ordinary executable opcodes. IDs 32–47 are a proposed control-flow family; individual names and semantics remain subject to review. IDs 48–54 are provisionally allocated as typed operand tags; see [operand-encoding.md](operand-encoding.md). IDs 55–87 remain unallocated.
 
 ## 3. Initial twelve instruction assignments
 
@@ -75,7 +76,7 @@ A program has the conceptual form:
 
 `PROGRAM_BEGIN, [PROGRAM CONTENT], PROGRAM_END`
 
-The exact rules for operand values, separator use, and blocks are specified as open design work in [grammar.md](grammar.md).
+The initial typed operand formats and separator rules are defined in [operand-encoding.md](operand-encoding.md) and [grammar.md](grammar.md). Block semantics remain open.
 
 ## 5. Control-flow bank: proposed IDs 32–47
 
@@ -159,14 +160,12 @@ Receiving a symbol event does not itself execute an instruction or advance the i
 
 ## 10. Deliberately open decisions
 
-1. Exact operand encoding: fixed-width, length-prefixed, tagged, or self-delimiting.
-2. Whether OPERAND_SEPARATOR is mandatory or optional, and how nested/compound operands are represented.
-3. How register IDs, memory addresses, and larger values are encoded.
-4. Whether numeric values use ordinary binary host representation, radix-88, or another specified encoding.
-5. Exact grammar and semantics for blocks, IF/ELSE, loops, calls, and returns.
-6. How branch targets are represented and validated.
-7. Arithmetic width, signedness, overflow, and division-by-zero rules.
-8. Error reporting for truncated, malformed, or concatenated programs.
-9. Whether a future streaming execution mode can reuse the same validated instruction format.
+1. Opcode-specific operand arity and type requirements.
+2. Exact semantics for blocks, IF/ELSE, loops, calls, and returns.
+3. How branch targets are represented and validated.
+4. Signed integers, arbitrary precision numbers, and compound data types.
+5. Arithmetic overflow and division-by-zero behavior.
+6. Error recovery for concatenated programs and transport-level symbol loss.
+7. Whether a future streaming execution mode can reuse the same validated instruction format.
 
 No Python or Kotlin opcode implementation should be treated as authoritative until the corresponding language-level rules are finalized here.
