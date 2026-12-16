@@ -96,6 +96,9 @@ No final decision has been made about whether the 88 symbols map one-to-one to p
 
 The initial VM may use ordinary 64-bit host values and registers while representing 88inary symbols and values explicitly. That is an implementation strategy, not a commitment that the language is fundamentally binary.
 
+## Develoment Tooling
+Python, GCC, LLCM/Clang, CMake, Ninja, GDB, Java17, Kotlin 2.5.0, llama.cpp
+
 ## License
 
 88inary is made available under the PolyForm Noncommercial License 1.0.0. Commercial use requires separate written permission from the copyright holder.

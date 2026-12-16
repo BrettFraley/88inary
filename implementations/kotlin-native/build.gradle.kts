@@ -1,5 +1,5 @@
 plugins {
-    kotlin("multiplatform") version "2.1.0"
+    kotlin("multiplatform") version "2.5"
 }
 
 repositories {
@@ -14,4 +14,9 @@ kotlin {
             }
         }
     }
+    sourceSets {
+	    commonMain.dependencies{ 
+		}	
+	}
+    
 }

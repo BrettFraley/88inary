@@ -1,0 +1,6 @@
+-e git+ssh://git@github.com/BrettFraley/88inary.git@db1872ac4901ca78486bd884b9113e710ea57a38#egg=eightyeightinary&subdirectory=implementations/python
+iniconfig==2.3.1
+packaging==26.4
+pluggy==1.7.0
+Pygments==2.21.0
+pytest==9.2.0
