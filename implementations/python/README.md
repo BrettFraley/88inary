@@ -33,6 +33,20 @@ The Python import package is named `eightyeightinary` because Python module name
 
 ## First audio profile
 
+Generate a tiny framed program as a WAV file:
+
+```bash
+python examples/first_program_audio.py
+```
+
+With the optional audio dependencies and working PortAudio device support, use `--play` to play it or `--listen 3` to record three seconds of raw microphone PCM:
+
+```bash
+python examples/first_program_audio.py --play
+python examples/first_program_audio.py --listen 3
+```
+
+
 The initial WAV profile is mono 16-bit PCM at 48 kHz, with 0.25-second sine tones and 0.05-second gaps. The audio layer maps symbol IDs to the 88 equal-tempered piano frequencies. The gaps are transport conveniences only; the parser never treats silence or duration as grammar.
 
 The first audio module can synthesize and play symbol sequences and record raw microphone PCM. It does not yet decode microphone recordings into symbols. Acoustic recognition is a separate step and must report uncertainty rather than guessing.
