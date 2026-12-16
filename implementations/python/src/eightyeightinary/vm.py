@@ -41,7 +41,7 @@ class MachineState:
             _validate_word(value, "register value")
         for value in self.memory:
             _validate_word(value, "memory value")
-        self._validate_address(self.instruction_pointer, "instruction pointer")
+        self._validate_instruction_pointer(self.instruction_pointer)
 
     @staticmethod
     def _validate_index(index: int, limit: int, label: str) -> None:
@@ -50,9 +50,16 @@ class MachineState:
         if not 0 <= index < limit:
             raise IndexError(f"{label} out of range: {index}")
 
+    @staticmethod
+    def _validate_instruction_pointer(pointer: int) -> None:
+        if isinstance(pointer, bool) or not isinstance(pointer, int):
+            raise TypeError("instruction pointer must be an integer")
+        if pointer < 0:
+            raise ValueError("instruction pointer cannot be negative")
+
     @classmethod
-    def _validate_address(cls, address: int, label: str = "memory address") -> None:
-        cls._validate_index(address, MEMORY_SIZE, label)
+    def _validate_address(cls, address: int) -> None:
+        cls._validate_index(address, MEMORY_SIZE, "memory address")
 
     def read_register(self, index: int) -> int:
         self._validate_index(index, REGISTER_COUNT, "register")
