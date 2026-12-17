@@ -10,6 +10,7 @@ from .parser import (
     UInt64Operand, parse_program,
 )
 from .values import Value88
+from .llvm_backend import compile_program, generate_llvm_ir, run_native
 from .vm import MachineState, VMExecutionError, VirtualMachine
 
 __all__ = [
@@ -19,5 +20,6 @@ __all__ = [
     "VMExecutionError", "Value88", "VirtualMachine", "decode_samples",
     "decode_wav", "encode_operand", "encode_program", "frequency_for_symbol",
     "listen", "midi_note_for_symbol", "parse_program", "play", "read_midi",
+    "compile_program", "generate_llvm_ir", "run_native",
     "symbol_for_midi_note", "synthesize", "write_midi", "write_wav",
 ]
