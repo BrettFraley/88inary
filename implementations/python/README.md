@@ -44,3 +44,52 @@ SUB, MUL, DIV, JUMP, and JZ. The machine has eight unsigned 64-bit registers
 and 256 unsigned 64-bit memory cells. See
 [../../specification/vm-execution.md](../../specification/vm-execution.md)
 for the initial operand contracts.
+
+## Native LLVM backend
+
+The optional native backend translates a parsed `Program` into textual LLVM IR
+and invokes an installed Clang compiler to produce a standalone executable.
+Clang is an external tool; no LLVM Python binding is required.
+
+All 12 currently assigned opcodes are supported: NOP, HALT, LOAD, MOVE, STORE,
+READ, ADD, SUB, MUL, DIV, JUMP, and JZ.
+
+The generated executable uses eight unsigned 64-bit registers, 256 unsigned
+64-bit memory cells, the VM's instruction-pointer convention, and a 100,000-step
+default limit. Unsigned overflow, subtraction underflow, and division by zero
+are runtime errors. The executable prints a state snapshot which
+`run_native()` reconstructs as a `MachineState`.
+
+Clang must be available on PATH. No Python LLVM binding is needed.
+
+```python
+from eightyeightinary import (
+    Instruction, Program, RegisterOperand, UInt64Operand, run_native,
+)
+
+R = RegisterOperand
+U = UInt64Operand
+program = Program((
+    Instruction(2, (R(0), U(19))),
+    Instruction(2, (R(1), U(23))),
+    Instruction(6, (R(2), R(0), R(1))),
+    Instruction(1, ()),
+))
+
+state = run_native(program)
+assert state.registers[2] == 42
+assert state.halted
+```
+
+To retain a native executable or inspect LLVM IR:
+
+```python
+from pathlib import Path
+from eightyeightinary import compile_program, generate_llvm_ir
+
+compile_program(program, Path("build/hello-88inary"))
+print(generate_llvm_ir(program))
+```
+
+The Python VM remains the semantic reference. Native execution should be checked
+against it with the same programs and conformance vectors.
